@@ -49,7 +49,7 @@
     const button = document.getElementById('theme');
     button?.setAttribute('aria-label', isDay() ? 'رفتن به حالت شب' : 'رفتن به حالت روز');
     document.querySelectorAll('[data-theme-turn]').forEach((other) => {
-      other.textContent = isDay() ? 'حالت شب' : 'حالت روز';
+      other.setAttribute('aria-checked', isDay());
     });
   };
 
@@ -475,7 +475,8 @@ button.btn {
 
 /* Two halves of one button: the kind of courses that is open is orange, a tap opens the other. */
 .course-switch {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* both halves the same, however long the word */
   padding: 4px;
   border: 2px solid var(--stitch);
   border-radius: calc(var(--radius-action) + 4px);
@@ -508,7 +509,6 @@ button.btn {
   }
 
   .course-switch a {
-    flex: 1;
     min-width: 0;
   }
 }
@@ -3084,8 +3084,7 @@ dialog button {
 }
 
 /* on a phone the header is only the logo; the shop's links sit under the thumb */
-.phone-bar,
-#more:not([open]) {
+.phone-bar {
   display: none;
 }
 
@@ -3175,96 +3174,226 @@ dialog button {
     display: none;
   }
 
-  #more {
-    width: 100%;
-    max-width: none;
-    max-height: calc(100dvh - var(--phone-bar-height) - 20px);
-    margin: auto 0 var(--phone-bar-height);
-    padding: 10px var(--page-margin) 14px;
-    border: 0;
-    border-radius: 22px 22px 0 0;
-    background: var(--card);
-    color: var(--ink);
-    overflow: auto;
-  }
-
-  #more::backdrop {
-    background: #120b07b3;
-  }
-
-  #more nav {
-    display: grid;
-    gap: 0;
-  }
-
-  #more nav > a {
-    min-height: var(--control);
-    font-size: var(--text-body);
-    background: none;
-    gap: 14px;
-  }
-
-  #more nav > [aria-current] {
-    color: var(--accent-text);
-  }
-
-  #more .menu-extras {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 2px dashed var(--dashed);
-  }
-
-  #more .menu-extras a,
-  #more button {
-    display: flex;
-    align-items: center;
-    min-height: var(--control);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font:
-      400 var(--text-small) Vazirmatn,
-      sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  #more .shut {
-    width: 100%;
-    justify-content: center;
-    margin-top: 8px;
-    border-radius: var(--radius-action);
-    background: var(--raised-strong);
-    font-weight: 700;
-  }
-
   .phone-bar .icon {
     width: var(--icon);
     height: var(--icon);
   }
+}
+
+/* "بیشتر" in the phone's bar: a sheet with the account on top, the other parts of the site as tiles, and day or night below. */
+#more:not([open]) {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  #more {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - var(--phone-bar-height) - 20px);
+    margin: auto 0 var(--phone-bar-height);
+    padding: 16px var(--page-margin) 20px;
+    border: 0;
+    border-top: 2px dashed var(--stitch);
+    border-radius: 22px 22px 0 0;
+    background: var(--card);
+    color: var(--ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+    animation: sheet-up 0.3s var(--ease);
+  }
+
+  #more::backdrop {
+    background: #120b07b3;
+    animation: sheet-shade 0.3s ease;
+  }
+
+  #more h2 {
+    font-family:
+      Vazirmatn, Tahoma, sans-serif; /* the title type of the site drops the dots of this word */
+  }
+
+  #more h3 {
+    margin: 0;
+    color: var(--soft);
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+
+  .more-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #more .shut {
+    display: grid;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-action);
+    background: var(--raised-strong);
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* what stands alone in the last row takes all of it, so any number of links looks finished */
+  #more nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #more nav > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-card);
+    font-size: var(--text-small);
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  #more nav > [hidden] {
+    display: none;
+  }
+
+  #more .more-account > a {
+    flex: 1 1 calc(50% - 5px);
+    gap: 8px;
+    min-height: calc(var(--action) + 8px);
+    padding: 0 4px;
+    border: 1.5px dashed var(--stitch);
+    background: none;
+  }
+
+  #more .more-pages > a {
+    flex: 1 1 calc(33.3% - 7px);
+    flex-direction: column;
+    gap: 8px;
+    min-height: 88px;
+    padding: 10px 6px;
+    border: 1.5px solid transparent;
+    background: var(--raised-strong);
+  }
+
+  #more nav > :is(:active, [aria-current]) {
+    border-color: var(--orange);
+    color: var(--accent-text);
+  }
 
   #more .icon {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+  }
+
+  #more nav .icon {
     color: var(--orange);
   }
 
-  [data-mode='day'] #more .icon {
+  [data-mode='day'] #more nav .icon {
     color: var(--accent-text);
+  }
+
+  .day-night {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 2px dashed var(--dashed);
+  }
+
+  .day-night button {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 190px;
+    padding: 4px;
+    border: 2px solid var(--stitch);
+    border-radius: calc(var(--radius-action) + 4px);
+    background: none;
+    color: var(--ink);
+    font:
+      700 var(--text-small) Vazirmatn,
+      sans-serif;
+    cursor: pointer;
+  }
+
+  .day-night button span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    border-radius: var(--radius-action);
+    transition: background 0.3s;
+  }
+
+  .day-night [aria-checked='false'] .night,
+  .day-night [aria-checked='true'] .day {
+    background: var(--orange);
+    color: var(--on-orange);
   }
 }
 
-/* While a finger pulls the page aside (store/layout/swipe.js). */
-#view.pulled {
-  will-change: transform, opacity;
+@keyframes sheet-up {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-shade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #more,
+  #more::backdrop {
+    animation: none;
+  }
+}
+
+/* A finger pulls the page aside, and the next tab comes in beside it (store/layout/swipe.js). */
+.coming-page {
+  position: fixed;
+  z-index: 15; /* over the page, under the bar at the bottom */
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  will-change: transform;
+}
+
+.pulled > :is(main, footer, header, #thread) {
+  will-change: transform;
 }
 
 /* it is fixed to the screen, which a moving page would take along */
-#view.pulled .buybar {
+.pulled .buybar {
   display: none;
+}
+
+.pulled #up {
+  opacity: 0;
+}
+
+@media (max-width: 760px) {
+  /* moving sideways belongs to the tabs: the phone scrolls only up and down here, and has no "back" of its own in the middle of the page */
+  html {
+    overscroll-behavior-x: none;
+  }
+
+  #view {
+    touch-action: pan-y pinch-zoom;
+  }
 }
 
 /* The quiet window after something goes into the cart. */
@@ -4901,6 +5030,10 @@ output {
   width: min(320px, 100% - 60px);
 }
 
+.course-choice .wide-only {
+  font-style: normal;
+}
+
 .course-choice:hover .orange-patch {
   background: var(--orange-bright);
 }
@@ -4965,7 +5098,11 @@ output {
   }
 
   .course-choice .orange-patch b {
-    font-size: var(--text-body);
+    font-size: var(--text-name);
+  }
+
+  .course-choice .wide-only {
+    display: none;
   }
 
   .course-choice .orange-patch span {
@@ -5562,6 +5699,24 @@ main:has(#v-near) ~ footer #contacts {
   <symbol id="icon-about" viewBox="0 0 24 24">
     <path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>
   </symbol>
+  <symbol id="icon-orders" viewBox="0 0 24 24">
+    <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9.5 8.5h5M9.5 12.5h5"/>
+  </symbol>
+  <symbol id="icon-panel" viewBox="0 0 24 24">
+    <path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/>
+    <circle cx="15.7" cy="7" r="2.6"/>
+    <circle cx="8.3" cy="17" r="2.6"/>
+  </symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4.2"/>
+    <path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5 7 7M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/>
+  </symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24">
+    <path d="M19.5 14.3A8 8 0 0 1 9.7 4.5a8 8 0 1 0 9.8 9.8z"/>
+  </symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6 6 18"/>
+  </symbol>
   <symbol id="icon-user" viewBox="0 0 24 24">
     <circle cx="12" cy="8" r="3.8"/>
     <path d="M4.5 20.5c.8-4 3.7-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/>
@@ -5732,8 +5887,17 @@ main:has(#v-near) ~ footer #contacts {
           </a>
         </nav>
       </div>
-      <dialog id="more" aria-label="بیشتر">
-        <nav aria-label="بقیهٔ بخش‌ها">
+      <dialog id="more" aria-labelledby="more-title">
+        <div class="more-top">
+          <h2 id="more-title">بیشتر</h2>
+          <button type="button" class="shut" aria-label="بستن">
+            <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+          </button>
+        </div>
+        <!-- filled by src/store/layout/header.js -->
+        <nav class="more-account" aria-label="حساب" data-account></nav>
+        <h3 id="more-pages-title">بخش‌های سایت</h3>
+        <nav class="more-pages" aria-labelledby="more-pages-title">
           <a href="/">
             <svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg>خانه
           </a>
@@ -5756,11 +5920,13 @@ main:has(#v-near) ~ footer #contacts {
             <svg class="icon" aria-hidden="true"><use href="#icon-about"/></svg>دربارهٔ سیموس
           </a>
         </nav>
-        <div class="menu-extras">
-          <div data-menu></div>
-          <button type="button" data-theme-turn></button>
+        <div class="day-night">
+          <h3>ظاهر سایت</h3>
+          <button type="button" role="switch" aria-label="حالت روز" data-theme-turn>
+            <span class="night"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg>شب</span>
+            <span class="day"><svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg>روز</span>
+          </button>
         </div>
-        <button type="button" class="shut">بستن</button>
       </dialog>
 
       <!-- every page is drawn here: src/store/router.js -->
@@ -6261,6 +6427,50 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     showCartCount();
   };
 
+  // ../../home/user/simus-doll-store/frontend/src/store/layout/coming-page.js
+  var warmPhotos = /* @__PURE__ */ new Map();
+  var PHOTOS_AHEAD = 3;
+  var placeComingPage = (side, draw) => {
+    const page3 = byId("page");
+    const view = byId("view");
+    const isScrolled = scrollY > 0;
+    const coming = document.createElement("div");
+    coming.className = "coming-page";
+    coming.inert = true;
+    coming.setAttribute("aria-hidden", "true");
+    const main = document.createElement("main");
+    coming.append(main, page3.querySelector(":scope > footer").cloneNode(true));
+    if (isScrolled) coming.prepend(page3.querySelector(":scope > header").cloneNode(true));
+    else coming.style.top = `${view.getBoundingClientRect().top}px`;
+    coming.style.translate = `${side * 100}%`;
+    page3.append(coming);
+    draw(main);
+    return coming;
+  };
+  var settleComingPage = (coming) => {
+    const main = coming.querySelector("main");
+    const scrolled = selectAll("*", main).filter((element) => element.scrollLeft).map((element) => [element, element.scrollLeft]);
+    byId("view").replaceChildren(...main.childNodes);
+    scrolled.forEach(([element, place]) => {
+      element.scrollLeft = place;
+    });
+  };
+  var warmUp = (tab, draw) => {
+    if (warmPhotos.has(tab) || navigator.connection?.saveData) return;
+    const sketch = document.implementation.createHTMLDocument("").createElement("div");
+    draw(sketch);
+    const photos = selectAll("img", sketch).slice(0, PHOTOS_AHEAD).map((drawn) => {
+      const photo = new Image();
+      photo.sizes = drawn.sizes;
+      photo.srcset = drawn.srcset;
+      photo.src = drawn.getAttribute("src");
+      photo.decode().catch(() => {
+      });
+      return photo;
+    });
+    warmPhotos.set(tab, photos);
+  };
+
   // ../../home/user/simus-doll-store/frontend/src/store/layout/reveal.js
   var VISIBLE_SHARE = 0.2;
   var createObserver = () => {
@@ -6469,28 +6679,37 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   var TAB_OF_PAGE = { doll: "ready", course: "courses" };
   var shopTabOf = (pageName) => {
     const tabName = TAB_OF_PAGE[pageName] || pageName;
-    return TABS.find(({ page: page2 }) => page2 === tabName)?.page;
+    return TABS.find(({ page: page3 }) => page3 === tabName)?.page;
   };
-  var tabLink = ({ page: page2, label, icon }, openTab2) => `
-  <a href="/${page2}" ${page2 === openTab2 ? 'aria-current="page"' : ""}>
+  var tabLink = ({ page: page3, label, icon }, openTab2) => `
+  <a href="/${page3}" ${page3 === openTab2 ? 'aria-current="page"' : ""}>
     <svg class="icon" aria-hidden="true"><use href="#icon-${icon}"/></svg>${label}
   </a>`;
   var shopTabs = ({ name }) => {
     const openTab2 = shopTabOf(name);
     if (!openTab2) return "";
-    const tabs = TABS.filter(({ page: page2 }) => hasContent(page2));
+    const tabs = TABS.filter(({ page: page3 }) => hasContent(page3));
     return `<nav class="shop-tabs" aria-label="بخش‌های فروشگاه">${renderEach(tabs, (tab) => tabLink(tab, openTab2))}</nav>`;
   };
 
   // ../../home/user/simus-doll-store/frontend/src/store/current-page.js
+  var THREAD_MS = 400;
   var current = { page: null, name: "home", param: "" };
   var pageNameOf = ({ name, param }) => param ? `${name}-${param}` : name;
+  var pageHtml = (route) => breadcrumbs(route) + shopTabs(route) + route.page.render(route.param);
+  var drawPage = (element, route, isStill) => {
+    element.innerHTML = pageHtml(route);
+    revealOnScroll(element, isStill);
+  };
   var redraw = ({ isStill = false } = {}) => {
-    const view2 = byId("view");
-    view2.innerHTML = breadcrumbs(current) + shopTabs(current) + current.page.render(current.param);
-    revealOnScroll(view2, isStill);
+    drawPage(byId("view"), current, isStill);
     current.page.ready?.(current.param);
     sewThread();
+  };
+  var settle = (coming) => {
+    settleComingPage(coming);
+    sewThread();
+    byId("thread").animate([{ opacity: 0 }, { opacity: 1 }], { duration: THREAD_MS });
   };
 
   // ../../home/user/simus-doll-store/frontend/src/store/layout/dialogs.js
@@ -6511,16 +6730,16 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   };
   var followLink = (dialog, event) => {
     const link = event.target.closest("a[href]");
-    const page2 = link && pageOfLink(link);
-    if (!page2 || !history.state?.dialog || wantsNewTab(event)) return;
+    const page3 = link && pageOfLink(link);
+    if (!page3 || !history.state?.dialog || wantsNewTab(event)) return;
     event.preventDefault();
     event.stopPropagation();
-    if (page2 === pageNameOf(current)) {
+    if (page3 === pageNameOf(current)) {
       dialog.close();
       return;
     }
     withHistoryStop.delete(dialog);
-    openPage(page2, { isInstead: true });
+    openPage(page3, { isInstead: true });
     dialog.close();
   };
   var openPhoto = (button) => {
@@ -6590,8 +6809,8 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     },
     { page: "courses", label: "دوره‌ها", photo: "/img/store/w45.webp", position: "62% 28%" }
   ];
-  var litPicture = ({ page: page2, label, photo, position }) => `
-  <a href="/${page2}">
+  var litPicture = ({ page: page3, label, photo, position }) => `
+  <a href="/${page3}">
     <span class="lit"><img src="${escapeHtml(photo)}" ${smallerCopies(photo, "200px")} alt="" style="object-position:${position}"></span>${label}
   </a>`;
   var showAddedDialog = (addedItem) => {
@@ -6600,7 +6819,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     <h2 tabindex="-1" autofocus>${escapeHtml(addedItem.name)} به سبدت اضافه شد</h2>
     <p>${addedItem.kind === "doll" ? AFTER_A_DOLL : "دوست داری یه چرخ دیگه بزنی؟"}</p>
     <nav aria-label="ادامهٔ خرید">${renderEach(
-      waysToContinue(addedItem).filter(({ page: page2 }) => hasContent(page2)),
+      waysToContinue(addedItem).filter(({ page: page3 }) => hasContent(page3)),
       litPicture
     )}</nav>
     <button type="button" class="btn">ادامه می‌دم</button>
@@ -7106,21 +7325,29 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   var upButton = byId("up");
   var upRing = byId("ring");
   var updateAccountMenu = () => {
-    const links = `
-    <a href="/account">${shop.user ? "حساب من" : "ورود یا ساخت حساب"}</a>
-    <a href="/orders">سفارش‌های من</a>
-    ${shop.user?.is_admin ? '<a href="/panel">پنل مدیر</a>' : ""}`;
+    const links = [
+      shop.user ? { to: "account", icon: "user", name: "حساب من" } : { to: "account", icon: "user", name: "ورود یا ساخت حساب", shortName: "ورود به حساب" },
+      { to: "orders", icon: "orders", name: "سفارش‌های من" }
+    ];
+    if (shop.user?.is_admin) links.push({ to: "panel", icon: "panel", name: "پنل مدیر" });
     selectAll("[data-menu]").forEach((menu) => {
-      menu.innerHTML = links;
+      menu.innerHTML = renderEach(links, ({ to, name }) => `<a href="/${to}">${name}</a>`);
     });
+    byId("more").querySelector("[data-account]").innerHTML = renderEach(
+      links,
+      ({ to, icon, name, shortName = name }) => `
+    <a href="/${to}">
+      <svg class="icon" aria-hidden="true"><use href="#icon-${icon}"/></svg>${shortName}
+    </a>`
+    );
   };
   var showOptionalLinks = () => selectAll('nav > a[href^="/"]').forEach((link) => {
     link.hidden = !hasContent(pageOfLink(link));
   });
   var markCurrentLinks = (isCurrent) => {
     selectAll("nav > a, nav .menu a").forEach((link) => {
-      const page2 = pageOfLink(link);
-      if (page2 && isCurrent(page2)) link.setAttribute("aria-current", "page");
+      const page3 = pageOfLink(link);
+      if (page3 && isCurrent(page3)) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
     selectAll("nav details").forEach((dropDown) => {
@@ -7175,37 +7402,132 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   };
 
   // ../../home/user/simus-doll-store/frontend/src/store/layout/swipe.js
-  var START_MOVE = 12;
-  var SIDEWAYS = 1.5;
+  var START_MOVE = 10;
+  var SIDEWAYS = 1.2;
   var ENOUGH = 70;
+  var TURNED_BACK = 0.15;
   var SCREEN_EDGE = 24;
-  var FOLLOW = 0.5;
-  var FOLLOW_AT_END = 0.12;
-  var ARRIVE_MS = 260;
-  var view = byId("view");
+  var FOLLOW_AT_END = 0.15;
+  var SETTLE_MS = [160, 300];
+  var EASING = "cubic-bezier(0.25, 0.6, 0.3, 1)";
+  var WARM_UP_AFTER_MS = 1200;
+  var page2 = byId("page");
   var pull = null;
-  var arriving = null;
+  var finishSlide = null;
+  var router;
   var listTabs = () => {
     const links = selectAll(".phone-bar nav > a").filter((link) => link.getClientRects().length);
     return links.length ? ["home", ...links.map((link) => pageOfLink(link))] : [];
   };
-  var openTab = () => arriving || shopTabOf(current.name) || current.name;
-  var nextTab = ({ move, tabs }) => tabs[tabs.indexOf(openTab()) + Math.sign(move)];
+  var openTab = () => shopTabOf(current.name) || current.name;
+  var nextTab = (tabs, direction) => tabs[tabs.indexOf(openTab()) + direction];
   var scrollsSideways = (element) => element.scrollWidth > element.clientWidth + 1 && ["auto", "scroll"].includes(getComputedStyle(element).overflowX);
   var keepsFinger = (target) => {
-    for (let element = target; element && element !== view; element = element.parentElement) {
+    for (let element = target; element && element !== page2; element = element.parentElement) {
       if (element.matches("input:not([type=radio], [type=checkbox]), textarea, select")) return true;
       if (scrollsSideways(element)) return true;
     }
     return false;
   };
-  var putBack = () => {
-    view.classList.remove("pulled");
-    view.style.transform = "";
-    view.style.opacity = "";
+  var movingParts = () => {
+    const parts = selectAll(":scope > main, :scope > footer, :scope > #thread", page2);
+    return scrollY > 0 ? [...parts, page2.querySelector(":scope > header")] : parts;
+  };
+  var moveTo = ({ parts, coming }, x) => [...parts, ...Object.values(coming)].forEach((part) => {
+    part.style.transform = `translateX(${x}px)`;
+  });
+  var cleanUp = ({ parts, coming }) => {
+    page2.classList.remove("pulled");
+    parts.forEach((part) => {
+      part.style.transform = "";
+    });
+    Object.values(coming).forEach((element) => element.remove());
+  };
+  var callNextPage = (direction) => {
+    const tab = nextTab(pull.tabs, direction);
+    if (!tab || pull.coming[direction]) return;
+    pull.coming[direction] = placeComingPage(-direction, (main) => router.drawTab(tab, main));
+  };
+  var followFinger = (event) => {
+    if (!pull) return;
+    const [finger] = event.touches;
+    const move = finger.clientX - pull.x;
+    const moveY = finger.clientY - pull.y;
+    if (!pull.isSideways) {
+      if (Math.hypot(move, moveY) < START_MOVE) return;
+      if (Math.abs(move) < Math.abs(moveY) * SIDEWAYS) {
+        pull = null;
+        return;
+      }
+      pull.isSideways = true;
+      pull.lead = Math.sign(move) * START_MOVE;
+      pull.parts = movingParts();
+      page2.classList.add("pulled");
+    }
+    pull.speed = (move - pull.move) / Math.max(1, event.timeStamp - pull.time);
+    pull.move = move;
+    pull.time = event.timeStamp;
+    if (prefersReducedMotion.matches) return;
+    const direction = Math.sign(move);
+    if (direction) callNextPage(direction);
+    pull.shown = (move - pull.lead) * (nextTab(pull.tabs, direction) ? 1 : FOLLOW_AT_END);
+    moveTo(pull, pull.shown);
+  };
+  var slideTo = (pulled, x, done) => {
+    const share = Math.min(1, Math.abs(x - pulled.shown) / innerWidth);
+    const slides = [...pulled.parts, ...Object.values(pulled.coming)].map(
+      (part) => part.animate(
+        [{ transform: `translateX(${pulled.shown}px)` }, { transform: `translateX(${x}px)` }],
+        {
+          duration: SETTLE_MS[0] + (SETTLE_MS[1] - SETTLE_MS[0]) * share,
+          easing: EASING,
+          fill: "forwards"
+        }
+      )
+    );
+    finishSlide = () => {
+      finishSlide = null;
+      done();
+      slides.forEach((slide2) => slide2.cancel());
+      cleanUp(pulled);
+    };
+    const finish = finishSlide;
+    slides[0].finished.then(
+      () => {
+        if (finishSlide === finish) finish();
+      },
+      () => {
+      }
+      // it was ended by hand
+    );
+  };
+  var endPull = (isCancelled) => {
+    const pulled = pull;
+    pull = null;
+    if (!pulled?.isSideways) return;
+    const direction = Math.sign(pulled.move);
+    const isTurnedBack = pulled.speed * direction < -TURNED_BACK;
+    const isFarEnough = !isCancelled && !isTurnedBack && Math.abs(pulled.move) >= ENOUGH;
+    const tab = isFarEnough && nextTab(pulled.tabs, direction);
+    const openedFrom = current.page;
+    const open = () => {
+      if (!tab || current.page !== openedFrom) return;
+      history.pushState(null, "", addressOf(tab));
+      router.openAddress({ coming: pulled.coming[direction] });
+    };
+    if (prefersReducedMotion.matches) {
+      cleanUp(pulled);
+      open();
+    } else {
+      slideTo(pulled, tab ? direction * innerWidth : 0, open);
+    }
   };
   var startPull = (event) => {
-    if (pull) putBack();
+    finishSlide?.();
+    if (pull?.isSideways) {
+      endPull(true);
+      return;
+    }
     pull = null;
     const [finger] = event.touches;
     const isAtEdge = finger.clientX < SCREEN_EDGE || finger.clientX > innerWidth - SCREEN_EDGE;
@@ -7213,68 +7535,59 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     if (event.touches.length > 1 || isAtEdge || isZoomedIn || keepsFinger(event.target)) return;
     const tabs = listTabs();
     if (!tabs.includes(openTab())) return;
-    pull = { x: finger.clientX, y: finger.clientY, move: 0, isSideways: false, tabs };
+    pull = {
+      x: finger.clientX,
+      y: finger.clientY,
+      move: 0,
+      speed: 0,
+      shown: 0,
+      time: event.timeStamp,
+      isSideways: false,
+      tabs,
+      parts: [],
+      coming: {}
+    };
   };
-  var followFinger = (event) => {
-    if (!pull) return;
-    const [finger] = event.touches;
-    pull.move = finger.clientX - pull.x;
-    const moveY = finger.clientY - pull.y;
-    if (!pull.isSideways) {
-      if (Math.hypot(pull.move, moveY) < START_MOVE) return;
-      if (Math.abs(pull.move) < Math.abs(moveY) * SIDEWAYS) {
-        pull = null;
-        return;
-      }
-      pull.isSideways = true;
-      view.classList.add("pulled");
-    }
-    if (prefersReducedMotion.matches) return;
-    const hasNext = nextTab(pull);
-    view.style.transform = `translateX(${pull.move * (hasNext ? FOLLOW : FOLLOW_AT_END)}px)`;
-    if (hasNext) view.style.opacity = 1 - Math.min(0.5, Math.abs(pull.move) / innerWidth);
+  var warmUpNeighbours = () => {
+    const tabs = listTabs();
+    if (!tabs.includes(openTab())) return;
+    [1, -1].map((direction) => nextTab(tabs, direction)).filter(Boolean).forEach((tab) => warmUp(tab, (sketch) => router.drawTab(tab, sketch)));
   };
-  var slideIn = (from) => {
-    if (prefersReducedMotion.matches) return;
-    view.animate(
-      [
-        { transform: `translateX(${from}px)`, opacity: 0.4 },
-        { transform: "none", opacity: 1 }
-      ],
-      { duration: ARRIVE_MS, easing: "cubic-bezier(0.2, 0.75, 0.2, 1)" }
-    );
-  };
-  var endPull = async (openAddress2) => {
-    const ended = pull;
-    pull = null;
-    if (!ended?.isSideways) return;
-    const tab = Math.abs(ended.move) >= ENOUGH && nextTab(ended);
-    const pulledTo = new DOMMatrix(getComputedStyle(view).transform).m41;
-    putBack();
-    if (!tab) {
-      slideIn(pulledTo);
-      return;
-    }
-    history.pushState(null, "", addressOf(tab));
-    arriving = tab;
-    await openAddress2();
-    if (arriving !== tab) return;
-    arriving = null;
-    slideIn(-Math.sign(ended.move) * innerWidth * FOLLOW);
-  };
-  var startSwipe = (openAddress2) => {
+  var startSwipe = (shopRouter) => {
+    router = shopRouter;
     const passive = { passive: true };
-    view.addEventListener("touchstart", startPull, passive);
-    view.addEventListener("touchmove", followFinger, passive);
-    view.addEventListener("touchend", () => endPull(openAddress2), passive);
+    const view = byId("view");
     view.addEventListener(
-      "touchcancel",
-      () => {
-        if (pull) pull.move = 0;
-        endPull(openAddress2);
+      "touchstart",
+      (event) => {
+        startPull(event);
+        if (!pull) return;
+        const { target } = event;
+        const ends = () => {
+          target.removeEventListener("touchmove", followFinger);
+          target.removeEventListener("touchend", lift);
+          target.removeEventListener("touchcancel", cancel);
+        };
+        const lift = () => {
+          ends();
+          endPull(false);
+        };
+        const cancel = () => {
+          ends();
+          endPull(true);
+        };
+        target.addEventListener("touchmove", followFinger, passive);
+        target.addEventListener("touchend", lift, passive);
+        target.addEventListener("touchcancel", cancel, passive);
       },
       passive
     );
+    let timer;
+    new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(warmUpNeighbours, WARM_UP_AFTER_MS);
+    }).observe(view, { childList: true });
+    timer = setTimeout(warmUpNeighbours, WARM_UP_AFTER_MS);
   };
 
   // ../../home/user/simus-doll-store/frontend/src/store/components/item-line.js
@@ -8448,12 +8761,13 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const { title, note } = patchWords(course);
     return orangePatch(`course-${course.id}`, title, note);
   })}</div>`;
+  var shortenOnPhone = (title) => title.replace(/^دوره‌های /, '<i class="wide-only">$&</i>');
   var choice = (course) => {
     const { title, note } = patchWords(course);
     return `
     <a class="course-choice" href="/course-${course.id}">
       ${course.photos[0] ? `<img src="${escapeHtml(course.photos[0])}" ${smallerCopies(course.photos[0], "(max-width: 760px) 80vw, 600px")} alt="">` : ""}
-      <span class="orange-patch"><b>${escapeHtml(title)}</b><span>${note}</span></span>
+      <span class="orange-patch"><b>${shortenOnPhone(escapeHtml(title))}</b><span>${note}</span></span>
     </a>`;
   };
   var courseChoices = () => `<div class="course-choices">${renderEach(shop.courses, choice)}</div>`;
@@ -9204,14 +9518,14 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
 
   // ../../home/user/simus-doll-store/frontend/src/store/pages/shop.js
   var SHOP_PARTS = ["make", "courses", "ready", "books"];
-  var partCard = (page2) => {
-    const { title, photo, text, btn } = pageText(`shop-${page2}`);
+  var partCard = (page3) => {
+    const { title, photo, text, btn } = pageText(`shop-${page3}`);
     return `
   <article class="reveal">
-    <a href="/${page2}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(photo)}" ${smallerCopies(photo, "(max-width: 760px) 80vw, 600px")} loading="lazy" alt=""></a>
+    <a href="/${page3}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(photo)}" ${smallerCopies(photo, "(max-width: 760px) 80vw, 600px")} loading="lazy" alt=""></a>
     <h2>${escapeHtml(title)}</h2>
     ${paragraphs(text)}
-    <a class="btn" href="/${page2}">${escapeHtml(btn)}</a>
+    <a class="btn" href="/${page3}">${escapeHtml(btn)}</a>
   </article>`;
   };
   var shopPage = {
@@ -9372,10 +9686,10 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   };
   var readAddress = () => {
     const { path, hash } = typedNames();
-    const page2 = findSection(path) || findPage(path);
-    if (!hash) return page2;
+    const page3 = findSection(path) || findPage(path);
+    if (!hash) return page3;
     const fromHash = findSection(hash) || findPage(hash);
-    return fromHash.name === "missing" && page2.name !== "home" ? page2 : fromHash;
+    return fromHash.name === "missing" && page3.name !== "home" ? page3 : fromHash;
   };
   var correctAddress = (address) => {
     const path = addressOf(pageNameOf(address));
@@ -9407,9 +9721,9 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     else if (target) target.scrollIntoView();
     else scrollTo(0, 0);
   };
-  var loadPage = async (page2) => {
+  var loadPage = async (page3) => {
     try {
-      await page2.load?.();
+      await page3.load?.();
     } catch (error) {
       if (error.status === 401) {
         shop.user = null;
@@ -9420,10 +9734,12 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     }
     return true;
   };
-  var showPage = ({ page: page2, name, param, section }, isReturn) => {
+  var dataOnPage = () => JSON.stringify([shop, cartItems()]);
+  var showPage = ({ page: page3, name, param, section }, { isReturn, coming }) => {
     const returnHeight = arriveAtStop(`${name}-${param}`);
-    Object.assign(current, { page: page2, name, param });
-    redraw({ isStill: isReturn });
+    Object.assign(current, { page: page3, name, param });
+    if (coming) settle(coming);
+    else redraw({ isStill: isReturn });
     showOptionalLinks();
     showTitle();
     const shopTab = shopTabOf(name);
@@ -9439,7 +9755,12 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     glideTo(returnHeight ?? (target ? heightOf(target) : 0));
     return true;
   };
-  var openAddress = async () => {
+  var drawTab = (name, element) => {
+    const page3 = PAGES[name];
+    drawPage(element, { page: page3, name, param: "" }, true);
+    if (element.isConnected) page3.ready?.("");
+  };
+  var openAddress = async ({ coming } = {}) => {
     const address = readAddress();
     const { name, param } = address;
     correctAddress(address);
@@ -9449,26 +9770,27 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     if (redirectToAccount(name)) return;
     if (name !== "account") signInIntent.returnTo = "";
     if (glideWithinPage(address)) return;
-    const page2 = PAGES[name] || PAGES_WITH_PARAM[name];
+    const page3 = PAGES[name] || PAGES_WITH_PARAM[name];
     const isReturn = isReturnTo(`${name}-${param}`) && !PAGES_WITH_MONEY.includes(name);
-    if (isReturn) showPage({ ...address, page: page2 }, true);
-    const shownData = JSON.stringify(shop);
-    const isSignedIn = await loadPage(page2);
+    const isAtOnce = isReturn || Boolean(coming);
+    if (isAtOnce) showPage({ ...address, page: page3 }, { isReturn, coming });
+    const shownData = dataOnPage();
+    const isSignedIn = await loadPage(page3);
     if (!isSignedIn) {
       await openAddress();
       return;
     }
     if (visit !== latestVisit) return;
-    if (!isReturn) showPage({ ...address, page: page2 }, false);
-    else if (JSON.stringify(shop) !== shownData) redraw({ isStill: true });
+    if (!isAtOnce) showPage({ ...address, page: page3 }, {});
+    else if (dataOnPage() !== shownData) redraw({ isStill: true });
   };
   var followLink2 = (link, event) => {
     if (event.defaultPrevented || wantsNewTab(event)) return;
-    const page2 = pageOfLink(link);
-    if (page2) {
+    const page3 = pageOfLink(link);
+    if (page3) {
       event.preventDefault();
-      const isOpenNow2 = page2 === pageNameOf(current) && !location.hash;
-      if (!isOpenNow2) history.pushState(null, "", addressOf(page2));
+      const isOpenNow2 = page3 === pageNameOf(current) && !location.hash;
+      if (!isOpenNow2) history.pushState(null, "", addressOf(page3));
       openAddress();
       return;
     }
@@ -9482,7 +9804,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   };
   var startRouter = () => {
     startHistoryStops();
-    addEventListener(ADDRESS_EVENT, openAddress);
+    addEventListener(ADDRESS_EVENT, () => openAddress());
     addEventListener("popstate", () => {
       const isTypedHash = !history.state && location.pathname === openedAddress.split("#")[0];
       if (!isTypedHash && addressInBar() !== openedAddress) openAddress();
@@ -9542,7 +9864,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       return;
     }
     startRouter();
-    startSwipe(openAddress);
+    startSwipe({ openAddress, drawTab });
     updateAccountMenu();
     showCartCount();
     showContacts();
