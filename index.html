@@ -216,6 +216,12 @@
   --stitch: #a8603a;
   --ring: #f0d9b4;
 
+  /* the golden frame of the way into the shop, lit in the middle like metal */
+  --gold: linear-gradient(100deg, #b07a1e, #f0c75e 24%, #fff0b8 48%, #e2ae3f 72%, #a8721a);
+
+  --thread-gold: #e2ae3f;
+  --thread-light: #ffe08a;
+
   /* words on light cloth and paper, the same by day and by night */
   --cloth-ink: #33190c;
 
@@ -281,6 +287,9 @@
   --pay-bright: #67853a;
   --on-pay: #fffaf0;
   --ring: #8a5a3a;
+  --thread-gold: #c8942c;
+  --thread-light: #dcae45;
+  --gold: linear-gradient(100deg, #8a5c10, #c8942c 24%, #ecc560 48%, #b9841f 72%, #80540c);
 }
 
 /* icons follow the width of a computer's screen: 20 on a small laptop, 26 on 1920, never above 30 */
@@ -1843,6 +1852,238 @@ a:focus-visible .frame {
         0 0 34px #ec7a3c59,
         0 0 0 20px #ec7a3c00;
     }
+  }
+}
+
+/* The thread under the opening of the home page, with a doll's button that slides down it (store/components/scroll-hint.js). */
+.scroll-hint {
+  --thread-length: 100px;
+  --button-size: 32px;
+  position: relative;
+  z-index: 1;
+  height: 0; /* it hangs over the edge of the opening and moves nothing */
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s;
+}
+
+.scroll-hint.gone {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.scroll-hint button {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #fbf0df;
+  font:
+    500 var(--text-body) / 1.6 Vazirmatn,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scroll-hint button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-action);
+}
+
+/* the same stitch as the thread beside the photos */
+.hint-thread {
+  flex: none;
+  width: var(--button-size);
+  height: var(--thread-length);
+  background: repeating-linear-gradient(
+      var(--orange) 0 9px,
+      #0000 9px 15px,
+      var(--thread-gold) 15px 24px,
+      #0000 24px 30px
+    )
+    center / 3px 100% no-repeat;
+}
+
+.hint-thread svg {
+  display: block;
+  width: var(--button-size);
+  height: var(--button-size);
+  translate: 0 calc(var(--thread-length) * 0.4);
+  filter: drop-shadow(0 2px 4px #0008);
+}
+
+.doll-button .rim {
+  fill: #fbf0df;
+  stroke: #a8603a;
+  stroke-width: 2;
+}
+
+.doll-button .dent {
+  fill: #f3dcb4;
+}
+
+.doll-button .stitches {
+  fill: none;
+  stroke: #d4561c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* a dark label, because by day it lies on bright flowers */
+.hint-words {
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #1d1510cc;
+}
+
+.scroll-hint button:hover .hint-words {
+  background: #3a291e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-hint button {
+    animation: hint-arrives 0.8s ease 2.6s backwards;
+  }
+
+  .hint-thread svg {
+    animation: slide-down 2.8s ease-in-out infinite;
+  }
+
+  @keyframes hint-arrives {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      translate: 0 0;
+      rotate: -40deg;
+    }
+    18% {
+      opacity: 1;
+    }
+    72% {
+      opacity: 1;
+      translate: 0 calc(var(--thread-length) - var(--button-size));
+      rotate: 40deg;
+    }
+    90%,
+    to {
+      opacity: 0;
+      translate: 0 calc(var(--thread-length) - var(--button-size));
+      rotate: 40deg;
+    }
+  }
+}
+
+/* on a computer the thread of the page passes here with its button, so only the words stand beside it */
+@media (min-width: 761px) {
+  .scroll-hint button {
+    right: calc(max(2.2%, var(--page-margin) - 30px) - 22px);
+    bottom: 26px;
+    left: auto;
+    translate: none;
+    padding: 8px 64px 8px 0; /* the thread and its button can be pressed too */
+  }
+
+  .hint-thread {
+    display: none;
+  }
+}
+
+/* on a phone it hangs below the two boxes, in the gap before the next photo */
+@media (max-width: 760px) {
+  .scroll-hint {
+    --thread-length: 72px;
+    --button-size: 26px;
+  }
+
+  .scroll-hint button {
+    top: -12px;
+    bottom: auto;
+    font-size: var(--text-small);
+  }
+}
+
+/* The button that the thread of the home page is tied to (store/components/thread-end.js). */
+.thread-end {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 110px auto 30px; /* room for the thread to come from the side */
+  color: var(--ink);
+  font:
+    700 var(--text-name) / 1.6 Marhey,
+    sans-serif;
+  text-decoration: none;
+}
+
+.thread-end svg {
+  width: 72px;
+  height: 88px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px #0006);
+}
+
+.thread-end .stitches {
+  stroke-width: 4.5;
+}
+
+.thread-end .holes {
+  stroke: #6d4c37;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.thread-end .knot {
+  fill: none;
+  stroke: var(--thread-gold);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thread-end:hover span {
+  color: var(--accent-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thread-end svg {
+    transition: transform 0.4s var(--ease);
+  }
+
+  .thread-end:hover svg {
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  /* the thread has arrived and is pulled tight */
+  .thread-end.tied svg {
+    animation: pulled-tight 0.9s var(--ease);
+  }
+
+  @keyframes pulled-tight {
+    25% {
+      transform: translateY(-9px) rotate(-7deg);
+    }
+    55% {
+      transform: translateY(3px) rotate(4deg);
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .thread-end {
+    margin-top: 90px;
   }
 }
 
@@ -3782,11 +4023,35 @@ footer {
   overflow: visible;
 }
 
-#thread path {
+#thread > path,
+#thread mask path {
   fill: none;
-  stroke: var(--orange);
   stroke-width: 3.5;
   stroke-linecap: round;
+}
+
+.thread-orange {
+  stop-color: var(--orange);
+}
+
+.thread-gold {
+  stop-color: var(--thread-gold);
+}
+
+.thread-light {
+  stop-color: var(--thread-light);
+}
+
+#thread #thread-button {
+  opacity: 0;
+  filter: drop-shadow(0 2px 4px #0008);
+}
+
+/* there the thread runs along the very edge of the screen */
+@media (max-width: 760px) {
+  #thread #thread-button {
+    display: none;
+  }
 }
 
 #thread #stitch-path {
@@ -3824,11 +4089,31 @@ footer {
   margin: 0;
 }
 
-/* as wide as the patch above it */
+/* the patch and the button are as wide as the title above them, so all three end on one line */
+.wide-opening .button-row,
+.wide-opening .orange-patch,
+.wide-opening .btn {
+  width: 100%;
+}
+
 .wide-opening .btn {
   justify-content: center;
-  width: var(--action-width);
   padding-inline: 16px;
+}
+
+/* the way into the shop, in a golden frame */
+.btn.golden {
+  --inside: var(--bg);
+  border: 3px solid #0000;
+  background:
+    linear-gradient(var(--inside), var(--inside)) padding-box,
+    var(--gold) border-box;
+  box-shadow: 0 0 16px #e2ae3f4d;
+}
+
+.btn.golden:hover {
+  --inside: var(--raised);
+  box-shadow: 0 0 22px #e2ae3f80;
 }
 
 .opening {
@@ -3971,7 +4256,8 @@ footer {
 
 @media (min-width: 761px) {
   .photo-section.wide-opening .section-text {
-    width: 46%;
+    width: fit-content;
+    max-width: 46%;
     margin-right: 7%;
   }
 
@@ -3984,6 +4270,12 @@ footer {
     white-space: nowrap;
   }
 
+  /* grows with the title, so its one line never gets wider than the title */
+  .wide-opening .orange-patch b {
+    font-size: max(16px, var(--text-title) * 0.5);
+    text-align: center;
+  }
+
   .wide-opening .btn.alt {
     color: #fbf0df;
   }
@@ -3991,11 +4283,27 @@ footer {
   .wide-opening .btn.alt:hover {
     background: #3a291e;
   }
+
+  /* it lies on the photo, which is dark by day too */
+  .wide-opening .btn.golden {
+    --inside: #1d1510;
+    --gold: linear-gradient(100deg, #b07a1e, #f0c75e 24%, #fff0b8 48%, #e2ae3f 72%, #a8721a);
+  }
+
+  .wide-opening .btn.golden:hover {
+    --inside: #3a291e;
+    background:
+      linear-gradient(var(--inside), var(--inside)) padding-box,
+      var(--gold) border-box;
+  }
 }
 
 @media (max-width: 760px) {
+  /* on a short screen the photo gives way, so that both boxes and the thread under them are seen at once */
   .photo-section.wide-opening figure {
+    --below-photo: 281px; /* the logo, the title, the boxes and the thread */
     aspect-ratio: 1/1.05;
+    max-height: max(230px, 100svh - var(--below-photo) - var(--phone-bar-height));
   }
 
   .wide-opening img {
@@ -4003,15 +4311,9 @@ footer {
   }
 
   [data-mode='day'] .photo-section.wide-opening figure {
+    --below-photo: 390px; /* by day the words stand under the photo, not on it */
+    width: calc(100% - 40px);
     margin: 0 20px;
-  }
-
-  .wide-opening .button-row {
-    width: 100%;
-  }
-
-  .wide-opening .btn {
-    width: 100%;
   }
 
   /* a shade behind the title, which lies on the flowers */
@@ -4023,7 +4325,7 @@ footer {
   }
 
   .photo-section.wide-opening .section-text {
-    padding-bottom: 0;
+    padding-bottom: 24px; /* room for the light of the golden frame */
   }
 
   .reviews > div {
@@ -5899,8 +6201,20 @@ main:has(#v-near) ~ footer #contacts {
           <mask id="stitch-mask" maskUnits="userSpaceOnUse">
             <path id="stitch-mask-path"/>
           </mask>
+          <!-- orange and gold take turns along the whole thread -->
+          <linearGradient id="thread-colours" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="70" y2="110" spreadMethod="reflect">
+            <stop class="thread-orange" offset="0.15"/>
+            <stop class="thread-gold" offset="0.62"/>
+            <stop class="thread-light" offset="1"/>
+          </linearGradient>
         </defs>
-        <path id="stitch-path" mask="url(#stitch-mask)"/>
+        <path id="stitch-path" stroke="url(#thread-colours)" mask="url(#stitch-mask)"/>
+        <!-- the doll's button that slides down the thread: src/store/layout/thread-button.js -->
+        <g id="thread-button" class="doll-button">
+          <circle class="rim" r="14"/>
+          <circle class="dent" r="9.5"/>
+          <path class="stitches" d="M-3.1 -3.6v7.2M3.1 -3.6v7.2"/>
+        </g>
       </svg>
 
       <header>
@@ -6227,9 +6541,9 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   var PHOTO_MAX_SIDE = 1800;
   var PHOTO_QUALITY = 0.85;
   var SIGNED_OUT_EVENT = "simus:signed-out";
-  var runWithButton = async (button, action, showError = showToast) => {
-    if (button?.disabled) return void 0;
-    if (button) button.disabled = true;
+  var runWithButton = async (button2, action, showError = showToast) => {
+    if (button2?.disabled) return void 0;
+    if (button2) button2.disabled = true;
     try {
       return await action();
     } catch (error) {
@@ -6240,7 +6554,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       showError(error.message);
       return void 0;
     } finally {
-      if (button) button.disabled = false;
+      if (button2) button2.disabled = false;
     }
   };
   var shrinkPhoto = async (file) => {
@@ -6635,37 +6949,183 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     });
   };
 
+  // ../../home/user/simus-doll-store/frontend/src/store/layout/opening-loop.js
+  var ROOM_AROUND_WORD = 9;
+  var ROOM_BEFORE_NEXT = 5;
+  var openingLoop = (section, { sideX, pageLeft, topOf, isPhone }) => {
+    const words = section.querySelectorAll("h1 .word");
+    const word = words[words.length - 1];
+    if (!section.matches(".wide-opening") || !word) return null;
+    const wordBox = word.getBoundingClientRect();
+    const titleBox = words[0].getBoundingClientRect();
+    const radiusX = wordBox.width / 2 + ROOM_AROUND_WORD;
+    const radiusY = wordBox.height * 0.48;
+    const x = wordBox.left - pageLeft + wordBox.width / 2;
+    const y = topOf(word) + wordBox.height * 0.5;
+    const right = x + wordBox.width / 2 + ROOM_BEFORE_NEXT;
+    const left = x - radiusX;
+    const bend = 0.55;
+    const titleRight = titleBox.right - pageLeft;
+    const arcY = topOf(words[0]) - (isPhone ? 16 : 40);
+    const arcX = right + (titleRight - right) * 0.62;
+    const joinY = topOf(word) + wordBox.height * (isPhone ? 2.4 : 2.9);
+    const loop = `M${x + radiusX * 0.72} ${y - radiusY * 0.98} C${x + radiusX * 0.2} ${y - radiusY * 1.14} ${left} ${y - radiusY * 1.1} ${left} ${y} C${left} ${y + radiusY * bend} ${x - radiusX * bend} ${y + radiusY} ${x} ${y + radiusY} C${x + radiusX * bend} ${y + radiusY} ${right} ${y + radiusY * bend} ${right} ${y}`;
+    const arc = ` C${right} ${arcY + (y - arcY) * 0.1} ${right + (arcX - right) * 0.3} ${arcY} ${arcX} ${arcY} C${titleRight + (sideX - titleRight) * (isPhone ? 1 : 0.5)} ${arcY} ${sideX} ${arcY + (joinY - arcY) * (isPhone ? 0 : 0.3)} ${sideX} ${joinY}`;
+    return loop + arc;
+  };
+
+  // ../../home/user/simus-doll-store/frontend/src/store/layout/thread-pace.js
+  var STEP = 16;
+  var SPREAD = 260;
+  var buildPace = (path, from) => {
+    const total = path.getTotalLength();
+    const top = path.getPointAtLength(from).y;
+    const bottom = path.getPointAtLength(total).y;
+    const count = Math.max(1, Math.ceil((bottom - top) / STEP));
+    const lengths = [];
+    let walked = from;
+    for (let index = 0; index <= count; index += 1) {
+      const height = top + index * STEP;
+      while (walked < total && path.getPointAtLength(walked).y < height) walked += STEP / 2;
+      lengths.push(Math.min(walked, total));
+    }
+    const reach = Math.round(SPREAD / STEP);
+    const at = (index) => lengths[Math.min(count, Math.max(0, index))];
+    const even = lengths.map((_, index) => {
+      let sum = 0;
+      for (let near = index - reach; near <= index + reach; near += 1) sum += at(near);
+      return sum / (2 * reach + 1);
+    });
+    return (height) => {
+      const place = Math.min(count, Math.max(0, (height - top) / STEP));
+      const index = Math.floor(place);
+      const next = even[Math.min(count, index + 1)];
+      return even[index] + (next - even[index]) * (place - index);
+    };
+  };
+
+  // ../../home/user/simus-doll-store/frontend/src/store/layout/thread-button.js
+  var SLIDE_MS = 3200;
+  var SLIDE_SHARE = 0.72;
+  var FADE_SHARE = 0.14;
+  var button = byId("thread-button");
+  var easeInOut = (share) => share < 0.5 ? 2 * share ** 2 : 1 - (2 - 2 * share) ** 2 / 2;
+  var isButtonWanted = () => Boolean(document.querySelector(".scroll-hint:not(.gone)"));
+  var hideButton = () => {
+    button.style.opacity = 0;
+  };
+  var placeButton = ({ x, y }, { opacity = 1, turn = 0 } = {}) => {
+    button.setAttribute("transform", `translate(${x} ${y}) rotate(${turn})`);
+    button.style.opacity = opacity;
+  };
+  var slideAt = (time) => {
+    const round = time % SLIDE_MS / SLIDE_MS;
+    const share = easeInOut(Math.min(1, round / SLIDE_SHARE));
+    const fadeIn = Math.min(1, round / FADE_SHARE);
+    const fadeOut = Math.min(1, Math.max(0, 1 - (round - SLIDE_SHARE) / FADE_SHARE));
+    return { share, opacity: Math.min(fadeIn, fadeOut), turn: -40 + 80 * share };
+  };
+
   // ../../home/user/simus-doll-store/frontend/src/store/layout/thread.js
   var PHONE_WIDTH = 760;
   var NEEDLE_HEIGHT = 0.72;
-  var SEARCH_STEPS = 14;
+  var SINK_FROM = 0.6;
+  var SOFTNESS_MS = 220;
+  var MAX_FRAME_MS = 50;
+  var KNOT_HEIGHT = 0.2;
+  var DRAW_WAIT_MS = 900;
+  var DRAW_MS = 2600;
   var page = byId("page");
   var stitchPath = byId("stitch-path");
   var maskPath = byId("stitch-mask-path");
   var length = 0;
-  var isQueued = false;
+  var uncovered = 0;
+  var lengthAt = () => 0;
+  var isFollowing = false;
+  var lastFrame = 0;
+  var joinLength = 0;
+  var openingLength = 0;
+  var drawnSince = 0;
+  var isMoving = false;
+  var isDrawing = false;
   var clearThread = () => {
     stitchPath.setAttribute("d", "");
     maskPath.setAttribute("d", "");
     length = 0;
+    openingLength = 0;
+    hideButton();
   };
-  var pullNeedle = () => {
-    isQueued = false;
-    if (!length) return;
-    const isAtEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    if (prefersReducedMotion.matches || isAtEnd) {
-      maskPath.style.strokeDashoffset = 0;
+  var easeInOut2 = (share) => share < 0.5 ? 2 * share ** 2 : 1 - (2 - 2 * share) ** 2 / 2;
+  var timeDrawn = () => performance.now() - drawnSince - DRAW_WAIT_MS;
+  var shareDrawn = () => easeInOut2(Math.min(1, Math.max(0, timeDrawn() / DRAW_MS)));
+  var show = (shown) => {
+    uncovered = shown;
+    maskPath.style.strokeDashoffset = length - shown;
+    document.querySelector(".thread-end")?.classList.toggle("tied", shown > length - 2);
+  };
+  var wantedLength = () => {
+    if (openingLength && page.clientWidth < PHONE_WIDTH && isButtonWanted()) return openingLength;
+    const below = document.documentElement.scrollHeight - innerHeight - scrollY;
+    if (prefersReducedMotion.matches || below < 4) return length;
+    const sink = Math.max(0, 1 - below / (innerHeight * SINK_FROM));
+    const needleHeight = NEEDLE_HEIGHT + (1 - NEEDLE_HEIGHT) * sink;
+    return lengthAt(innerHeight * needleHeight - page.getBoundingClientRect().top);
+  };
+  var followPage = (now) => {
+    if (!length) {
+      isFollowing = false;
       return;
     }
-    const needleY = innerHeight * NEEDLE_HEIGHT - page.getBoundingClientRect().top;
-    let low = 0;
-    let high = length;
-    for (let step = 0; step < SEARCH_STEPS; step += 1) {
-      const middle = (low + high) / 2;
-      if (maskPath.getPointAtLength(middle).y < needleY) low = middle;
-      else high = middle;
+    const passed = Math.min(MAX_FRAME_MS, now - lastFrame);
+    lastFrame = now;
+    const rest = wantedLength() - uncovered;
+    isFollowing = Math.abs(rest) > 0.5;
+    show(uncovered + (isFollowing ? rest * (1 - Math.exp(-passed / SOFTNESS_MS)) : rest));
+    if (isFollowing) requestAnimationFrame(followPage);
+  };
+  var pullNeedle = ({ isAtOnce = false } = {}) => {
+    if (!length) return;
+    const share = openingLength && !prefersReducedMotion.matches ? shareDrawn() : 1;
+    if (share < 1) {
+      show(openingLength * share);
+    } else if (isAtOnce || prefersReducedMotion.matches) {
+      show(wantedLength());
+    } else if (!isFollowing) {
+      isFollowing = true;
+      lastFrame = performance.now();
+      requestAnimationFrame(followPage);
     }
-    maskPath.style.strokeDashoffset = length - low;
+  };
+  var moveButton = () => {
+    const time = timeDrawn() - DRAW_MS;
+    if (time < 0) {
+      const drawn = shareDrawn();
+      placeButton(maskPath.getPointAtLength(openingLength * drawn), {
+        opacity: Math.min(1, drawn * 12),
+        turn: 360 * drawn
+      });
+      return;
+    }
+    const { share, opacity, turn } = slideAt(time);
+    const place = joinLength + (openingLength - joinLength) * share;
+    placeButton(maskPath.getPointAtLength(place), { opacity, turn });
+  };
+  var moveOpening = () => {
+    const wasDrawing = isDrawing;
+    isDrawing = openingLength > 0 && timeDrawn() < DRAW_MS;
+    const isSliding = openingLength > 0 && isButtonWanted();
+    isMoving = isDrawing || isSliding;
+    if (isDrawing || wasDrawing) pullNeedle();
+    if (isSliding) moveButton();
+    else hideButton();
+    if (isMoving) requestAnimationFrame(moveOpening);
+  };
+  var startOpening = () => {
+    drawnSince ||= performance.now();
+    if (prefersReducedMotion.matches) {
+      if (isButtonWanted()) placeButton(maskPath.getPointAtLength((joinLength + openingLength) / 2));
+      else hideButton();
+    } else if (!isMoving) moveOpening();
   };
   var threadLine = (sections) => {
     const width = page.clientWidth;
@@ -6673,10 +7133,13 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const pageMargin = parseFloat(getComputedStyle(document.querySelector("header")).paddingRight);
     const margin = isPhone ? 7 : Math.max(width * 0.022, pageMargin - 30);
     const pageTop = page.getBoundingClientRect().top;
+    const pageLeft = page.getBoundingClientRect().left;
     const topOf = (element) => element.getBoundingClientRect().top - pageTop;
     let x = width / 2;
     let y = 0;
     let line = "";
+    let toJoin = "";
+    let toOpeningEnd = "";
     const openingPhoto = document.querySelector(".opening");
     if (openingPhoto) {
       y = topOf(openingPhoto) + openingPhoto.offsetHeight + (isPhone ? 16 : 26);
@@ -6691,8 +7154,9 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       const top = topOf(section);
       const start2 = top + 10;
       if (!line) {
-        y = top + section.offsetHeight * 0.2;
-        line = `M${nextX} ${y}`;
+        const loop = openingLoop(section, { sideX: nextX, pageLeft, topOf, isPhone });
+        line = loop || `M${nextX} ${top + section.offsetHeight * 0.2}`;
+        toJoin = loop || "";
       } else if (Math.abs(nextX - x) > 1) {
         const gap = start2 - y;
         line += ` C${x} ${y + gap * 0.75} ${nextX} ${y + gap * 0.25} ${nextX} ${start2}`;
@@ -6700,33 +7164,46 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       x = nextX;
       y = top + section.offsetHeight - 10;
       line += ` L${x} ${y}`;
+      if (toJoin && !toOpeningEnd) toOpeningEnd = line;
     });
-    return line;
+    const end = document.querySelector(".thread-end svg");
+    if (end) {
+      const box = end.getBoundingClientRect();
+      const endX = box.left - pageLeft + box.width / 2;
+      const endY = topOf(end) + box.height * KNOT_HEIGHT;
+      const gap = endY - y;
+      line += ` C${x} ${y + gap * 0.7} ${endX} ${y + gap * 0.2} ${endX} ${endY}`;
+    }
+    return { line, toJoin, toOpeningEnd };
   };
-  var sewThread = () => {
+  var lengthOf = (line) => {
+    maskPath.setAttribute("d", line);
+    return line ? maskPath.getTotalLength() : 0;
+  };
+  var sew = (isNewPage) => {
     const sections = selectAll(".photo-section, .doll-row, .reviews, .letter-list", byId("view"));
     if (!sections.length) {
       clearThread();
       return;
     }
-    const line = threadLine(sections);
+    const { line, toJoin, toOpeningEnd } = threadLine(sections);
+    joinLength = lengthOf(toJoin);
+    openingLength = lengthOf(toOpeningEnd);
     stitchPath.setAttribute("d", line);
     maskPath.setAttribute("d", line);
     length = maskPath.getTotalLength();
     maskPath.style.strokeDasharray = length;
-    pullNeedle();
+    lengthAt = buildPace(maskPath, openingLength);
+    show(Math.min(uncovered, length));
+    pullNeedle({ isAtOnce: isNewPage });
+    if (openingLength) startOpening();
+    else hideButton();
   };
+  var sewThread = () => sew(true);
   var startThread = () => {
-    new ResizeObserver(sewThread).observe(page);
-    addEventListener(
-      "scroll",
-      () => {
-        if (isQueued) return;
-        isQueued = true;
-        requestAnimationFrame(pullNeedle);
-      },
-      { passive: true }
-    );
+    new ResizeObserver(() => sew(false)).observe(page);
+    document.fonts?.ready.then(() => sew(false));
+    addEventListener("scroll", () => pullNeedle(), { passive: true });
   };
 
   // ../../home/user/simus-doll-store/frontend/src/store/components/icons.js
@@ -6867,10 +7344,10 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     openPage(page3, { isInstead: true });
     dialog.close();
   };
-  var openPhoto = (button) => {
+  var openPhoto = (button2) => {
     const photo = photoViewer.querySelector("img");
-    photo.src = button.dataset.full;
-    photo.alt = button.firstElementChild.alt;
+    photo.src = button2.dataset.full;
+    photo.alt = button2.firstElementChild.alt;
     openDialog(photoViewer);
   };
   var startDialogs = () => {
@@ -6889,6 +7366,110 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       if (event.target.tagName !== "IMG") photoViewer.close();
     });
   };
+
+  // ../../home/user/simus-doll-store/frontend/src/store/visit-notes.js
+  var STORAGE_KEY2 = "simus-visit";
+  var VISIT_ENDS_AFTER_MS = 30 * 6e4;
+  var PAGES_OF_ONE = ["doll", "course"];
+  var open = { page: "", since: 0 };
+  var visit = { id: "", at: 0 };
+  var unsentChoices = null;
+  var isCounted = () => !isPreview && !hasNoServer && !shop.user?.is_admin;
+  var findOrigin = () => {
+    const typed = new URLSearchParams(location.search).get("utm_source");
+    if (typed) return typed.toLowerCase();
+    try {
+      const { hostname } = new URL(document.referrer);
+      return hostname === location.hostname ? "" : hostname;
+    } catch {
+      return "";
+    }
+  };
+  var origin = findOrigin();
+  var readVisit = () => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY2)) || visit;
+    } catch {
+      return visit;
+    }
+  };
+  var randomId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  var continueVisit = () => {
+    const known = readVisit();
+    const isNew = !known.id || Date.now() - known.at > VISIT_ENDS_AFTER_MS;
+    visit = { id: isNew ? randomId() : known.id, at: Date.now() };
+    try {
+      localStorage.setItem(STORAGE_KEY2, JSON.stringify(visit));
+    } catch {
+    }
+    return isNew;
+  };
+  var send = (note) => {
+    const choices = unsentChoices || [];
+    unsentChoices = null;
+    fetch("/api/visits", {
+      method: "POST",
+      keepalive: true,
+      // also arrives when the page is being closed
+      priority: "low",
+      headers: { "X-Requested-With": "simus", "Content-Type": "application/json" },
+      body: JSON.stringify({ visit: visit.id, from: origin, choices, ...note })
+    }).catch(() => {
+    });
+  };
+  var takeSeconds = () => {
+    const seconds = open.since ? Math.round((Date.now() - open.since) / 1e3) : 0;
+    open.since = document.hidden ? 0 : Date.now();
+    return seconds;
+  };
+  var noteLeaving = () => {
+    const seconds = takeSeconds();
+    if (!isCounted() || !open.page || !seconds && !unsentChoices) return;
+    continueVisit();
+    send({ pages: [{ page: open.page, seconds }] });
+  };
+  var noteReturn = () => {
+    open.since = Date.now();
+    if (isCounted() && open.page && continueVisit()) {
+      send({ pages: [{ page: open.page, opened: true }] });
+    }
+  };
+  var addressForCounting = (name, param) => {
+    if (!PAGES_OF_ONE.includes(name)) return name;
+    return /^[1-9]\d{0,8}$/.test(param) ? `${name}-${param}` : "";
+  };
+  var noteOpenedPage = (name, param) => {
+    const seconds = takeSeconds();
+    const left = open.page;
+    open.page = addressForCounting(name, param);
+    if (!isCounted() || !open.page) return;
+    const isNew = continueVisit();
+    const pages = [{ page: open.page, opened: true }];
+    if (left && !isNew) pages.unshift({ page: left, seconds });
+    send({ pages });
+  };
+  var pageThatSells = ({ product_id: productId, term_id: termId }) => {
+    if (termId) return `course-${findTerm(termId).course?.id}`;
+    if (!productId) return "make";
+    return findProduct(productId)?.kind === "book" ? "books" : `doll-${productId}`;
+  };
+  var noteAddedToCart = (request) => {
+    if (!isCounted()) return;
+    continueVisit();
+    send({ pages: [{ page: pageThatSells(request), carted: true }] });
+  };
+  var noteOrder = () => {
+    if (!isCounted()) return;
+    continueVisit();
+    send({ ordered: true });
+  };
+  var noteDollChoices = (choices) => {
+    unsentChoices = choices;
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) noteLeaving();
+    else noteReturn();
+  });
 
   // ../../home/user/simus-doll-store/frontend/src/store/components/photo-sizes.js
   var WIDTHS = [240, 480, 720, 960, 1280, 1600, 2400];
@@ -6909,12 +7490,12 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   var AFTER_A_DOLL = "می‌خوای یه دوست هم براش بسازی؟";
   var addedDialog = byId("keep");
   var addToCartButton = (request, label) => findInCart(request) ? `<a class="btn" href="/cart">${IN_CART_LABEL}</a>` : `<button type="button" class="btn" data-add='${JSON.stringify(request)}'>${label}</button>`;
-  var replaceAddedButtons = () => selectAll("[data-add]").filter((button) => findInCart(JSON.parse(button.dataset.add))).forEach((button) => {
+  var replaceAddedButtons = () => selectAll("[data-add]").filter((button2) => findInCart(JSON.parse(button2.dataset.add))).forEach((button2) => {
     const link = document.createElement("a");
-    link.className = button.className;
+    link.className = button2.className;
     link.href = addressOf("cart");
     link.textContent = IN_CART_LABEL;
-    button.replaceWith(link);
+    button2.replaceWith(link);
   });
   var photoOfAnotherDoll = () => {
     const isOpenNow = (doll) => current.name === "doll" && String(doll.id) === String(current.param);
@@ -6954,6 +7535,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   var addToCart = async (request) => {
     const idsBefore = cartItems().map((item) => item.id);
     await addCartItem(request);
+    noteAddedToCart(request);
     replaceAddedButtons();
     const addedItem = cartItems().find((item) => !idsBefore.includes(item.id)) || cartItems().at(-1);
     showAddedDialog(addedItem);
@@ -6961,7 +7543,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   var startAddToCart = () => {
     onClick(
       "[data-add]",
-      (button) => runWithButton(button, () => addToCart(JSON.parse(button.dataset.add)))
+      (button2) => runWithButton(button2, () => addToCart(JSON.parse(button2.dataset.add)))
     );
     addedDialog.addEventListener("click", (event) => {
       if (event.target === addedDialog || event.target.closest("button")) addedDialog.close();
@@ -7047,7 +7629,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   // ../../home/user/simus-doll-store/frontend/src/store/layout/smooth-scroll.js
   var GLIDE_MS = 1e3;
   var OWN_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"];
-  var easeInOut = (share) => share < 0.5 ? 4 * share ** 3 : 1 - (2 - 2 * share) ** 3 / 2;
+  var easeInOut3 = (share) => share < 0.5 ? 4 * share ** 3 : 1 - (2 - 2 * share) ** 3 / 2;
   var latestGlide = 0;
   var stopGliding = () => {
     latestGlide += 1;
@@ -7064,7 +7646,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const step = (now) => {
       if (glide !== latestGlide) return;
       const share = Math.min(1, Math.max(0, (now - startedAt) / GLIDE_MS));
-      scrollTo(0, from + (height - from) * easeInOut(share));
+      scrollTo(0, from + (height - from) * easeInOut3(share));
       if (share < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -7086,7 +7668,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
 
   // ../../home/user/simus-doll-store/frontend/src/store/components/sliding-box.js
   var BOX_TOGGLED = "box-toggled";
-  var SLIDE_MS = 700;
+  var SLIDE_MS2 = 700;
   var openBoxes = /* @__PURE__ */ new Map();
   var slidingBox = ({ key, tint, heading: heading2, details, foot, opensFirst }) => {
     if (!openBoxes.has(key)) openBoxes.set(key, Boolean(opensFirst));
@@ -7122,16 +7704,16 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const box = document.querySelector(`[data-box="${key}"]`);
     if (!box) return;
     openAlone(box);
-    setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }), SLIDE_MS);
+    setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }), SLIDE_MS2);
   };
-  var startSlidingBoxes = () => onClick(".sliding-box [aria-expanded]", (button) => {
-    const box = button.closest(".sliding-box");
+  var startSlidingBoxes = () => onClick(".sliding-box [aria-expanded]", (button2) => {
+    const box = button2.closest(".sliding-box");
     if (box.hasAttribute("data-open")) {
       box.parentElement.style.minHeight = "";
       setOpen(box, false);
       return;
     }
-    holdInPlace(button, SLIDE_MS);
+    holdInPlace(button2, SLIDE_MS2);
     openAlone(box);
   });
 
@@ -7285,18 +7867,18 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   };
 
   // ../../home/user/simus-doll-store/frontend/src/store/components/ask-support.js
-  var STORAGE_KEY2 = "simus-msg";
+  var STORAGE_KEY3 = "simus-msg";
   var messageDraft = {
     read() {
       try {
-        return sessionStorage.getItem(STORAGE_KEY2) || "";
+        return sessionStorage.getItem(STORAGE_KEY3) || "";
       } catch {
         return "";
       }
     },
     write(text) {
       try {
-        sessionStorage.setItem(STORAGE_KEY2, text);
+        sessionStorage.setItem(STORAGE_KEY3, text);
       } catch {
       }
     }
@@ -7344,17 +7926,17 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const index = currentSlide(slides);
     const slider = slides.parentElement;
     selectAll("[data-shot]", slider).forEach(
-      (button, position) => button.setAttribute("aria-pressed", position === index)
+      (button2, position) => button2.setAttribute("aria-pressed", position === index)
     );
-    selectAll("[data-turn]", slider).forEach((button) => {
-      const isBackward = Number(button.dataset.turn) < 0;
-      button.disabled = isBackward ? index === 0 : index === slides.children.length - 1;
+    selectAll("[data-turn]", slider).forEach((button2) => {
+      const isBackward = Number(button2.dataset.turn) < 0;
+      button2.disabled = isBackward ? index === 0 : index === slides.children.length - 1;
     });
   };
   var startPhotoSliders = () => {
-    onClick("[data-turn], [data-shot]", (button) => {
-      const slides = button.closest(".photo-slider").querySelector(".slides");
-      const { shot, turn } = button.dataset;
+    onClick("[data-turn], [data-shot]", (button2) => {
+      const slides = button2.closest(".photo-slider").querySelector(".slides");
+      const { shot, turn } = button2.dataset;
       scrollToSlide(slides, shot ? Number(shot) : currentSlide(slides) + Number(turn));
     });
     document.addEventListener(
@@ -7364,6 +7946,40 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       },
       true
     );
+  };
+
+  // ../../home/user/simus-doll-store/frontend/src/store/components/scroll-hint.js
+  var SCROLLED_FROM = 8;
+  var isKnown = false;
+  var dollButton = `
+  <svg class="doll-button" viewBox="0 0 28 28" aria-hidden="true">
+    <circle class="rim" cx="14" cy="14" r="12.5"/>
+    <circle class="dent" cx="14" cy="14" r="8.5"/>
+    <path class="stitches" d="M11.3 11v6M16.7 11v6"/>
+  </svg>`;
+  var scrollHint = () => isKnown ? "" : `
+    <div class="scroll-hint">
+      <button type="button">
+        <span class="hint-thread">${dollButton}</span>
+        <span class="hint-words">پایین‌تر هم خبرهاییه</span>
+      </button>
+    </div>`;
+  var glideOn = (button2) => {
+    const next = button2.parentElement.nextElementSibling;
+    if (!next) return;
+    const roomAbove = Math.max(0, innerHeight - next.offsetHeight) / 2;
+    glideTo(heightOf(next) - roomAbove);
+  };
+  var hideOnceScrolled = () => {
+    if (isKnown || scrollY < SCROLLED_FROM) return;
+    const hint = document.querySelector(".scroll-hint");
+    if (!hint) return;
+    isKnown = true;
+    hint.classList.add("gone");
+  };
+  var startScrollHint = () => {
+    onClick(".scroll-hint button", glideOn);
+    addEventListener("scroll", hideOnceScrolled, { passive: true });
   };
 
   // ../../home/user/simus-doll-store/frontend/src/store/components/scroll-row.js
@@ -7388,10 +8004,10 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     updateArrows(cards);
   };
   var startScrollRow = () => {
-    onClick("[data-scroll]", (button) => {
-      const cards = button.parentElement.querySelector(".scroll-cards");
+    onClick("[data-scroll]", (button2) => {
+      const cards = button2.parentElement.querySelector(".scroll-cards");
       cards.scrollBy({
-        left: Number(button.dataset.scroll) * cards.clientWidth,
+        left: Number(button2.dataset.scroll) * cards.clientWidth,
         behavior: prefersReducedMotion.matches ? "auto" : "smooth"
       });
     });
@@ -7635,16 +8251,16 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const isFarEnough = !isCancelled && !isTurnedBack && Math.abs(pulled.move) >= ENOUGH;
     const tab = isFarEnough && nextTab(pulled.tabs, direction);
     const openedFrom = current.page;
-    const open = () => {
+    const open2 = () => {
       if (!tab || current.page !== openedFrom) return;
       history.pushState(null, "", addressOf(tab));
       router.openAddress({ coming: pulled.coming[direction] });
     };
     if (prefersReducedMotion.matches) {
       cleanUp(pulled);
-      open();
+      open2();
     } else {
-      slideTo(pulled, tab ? direction * innerWidth : 0, open);
+      slideTo(pulled, tab ? direction * innerWidth : 0, open2);
     }
   };
   var startPull = (event) => {
@@ -7790,8 +8406,8 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   };
   var startCartPage = () => onClick(
     "[data-rm]",
-    (button) => runWithButton(button, async () => {
-      await removeCartItem(Number(button.dataset.rm));
+    (button2) => runWithButton(button2, async () => {
+      await removeCartItem(Number(button2.dataset.rm));
       redraw();
       byId("view").focus({ preventScroll: true });
     })
@@ -7980,10 +8596,10 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const reasonBox = actionName === "return" && byId(`r-${number}`);
     return (reasonBox || byId(`t-${number}`))?.value.trim() || "";
   };
-  var runOrderAction = (button) => {
-    const card = button.closest(".order");
+  var runOrderAction = (button2) => {
+    const card = button2.closest(".order");
     const order = shop.orders.find(({ number }) => number === Number(card.dataset.order));
-    const actionName = button.dataset.act;
+    const actionName = button2.dataset.act;
     const action = ACTIONS[actionName];
     const showFailure4 = (message) => {
       card.querySelector(".error").textContent = message;
@@ -7999,7 +8615,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       return;
     }
     runWithButton(
-      button,
+      button2,
       async () => {
         await api.post(`/api/orders/${order.number}/${actionName}`, action.body(input));
         await load.orders();
@@ -8118,7 +8734,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
   };
   var startPaymentPage = () => onClick(
     "[data-copy]",
-    (button) => navigator.clipboard?.writeText(button.dataset.copy).then(
+    (button2) => navigator.clipboard?.writeText(button2.dataset.copy).then(
       () => showToast("کپی شد"),
       () => showToast("کپی نشد. خودت شماره رو انتخاب کن.")
     )
@@ -8403,7 +9019,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       ["pw", hasPassword ? "" : isNew ? "رمز عبور دست‌کم ۶ حرف باشه." : "رمز عبورت رو بنویس."]
     ]);
   };
-  var submitSignIn = (button) => {
+  var submitSignIn = (button2) => {
     const contact = normaliseContact(byId("who").value);
     const password = toLatinDigits(byId("pw").value);
     if (!isSignInComplete(contact, password)) return;
@@ -8424,7 +9040,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
         scrollTo(0, 0);
       }
     };
-    runWithButton(button, enter, showFailure);
+    runWithButton(button2, enter, showFailure);
   };
   var switchMode = (mode) => {
     const contact = byId("who").value;
@@ -8508,14 +9124,14 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       ["addr", neededForShipping(profile.address, "آدرس ارسال رو بنویس.")]
     ]);
   };
-  var submitProfile = (button) => {
+  var submitProfile = (button2) => {
     const profile = readProfile();
     if (!isProfileComplete(profile)) return;
     const save = async () => {
       shop.user = await api.put("/api/auth/me/profile", profile);
       if (!goToIntendedPage()) byId("saved").textContent = "اطلاعاتت ذخیره شد.";
     };
-    runWithButton(button, save, showFailure);
+    runWithButton(button2, save, showFailure);
   };
   var accountPage = {
     render: () => shop.user ? profileView(shop.user) : signInForm(),
@@ -8843,6 +9459,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       telegram_id: telegramId,
       discount: discount?.code || ""
     });
+    noteOrder();
     clearCart();
     openPage(`bill-${order.batch}`);
   };
@@ -9215,8 +9832,8 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       </div>
     </form>`;
   };
-  var sendCode = (button, contact, by) => runWithButton(
-    button,
+  var sendCode = (button2, contact, by) => runWithButton(
+    button2,
     async () => {
       await api.post("/api/auth/forgot", { contact, by });
       if (codeContact === contact) {
@@ -9229,12 +9846,12 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     },
     showFailure3
   );
-  var submitContact = (button) => {
+  var submitContact = (button2) => {
     const contact = normaliseContact(fieldValue("who"));
     const error = contact ? "" : "شمارهٔ موبایل یا ایمیلت رو کامل بنویس.";
-    if (validateFields([["who", error]])) sendCode(button, contact);
+    if (validateFields([["who", error]])) sendCode(button2, contact);
   };
-  var submitCode = (button) => {
+  var submitCode = (button2) => {
     const code = digitsOnly(fieldValue("code"));
     const password = toLatinDigits(byId("pw").value);
     const isComplete = validateFields([
@@ -9243,7 +9860,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     ]);
     if (!isComplete) return;
     runWithButton(
-      button,
+      button2,
       async () => {
         await signInWithCode(codeContact, code, password);
         codeContact = "";
@@ -9272,9 +9889,9 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         showFailure3("");
-        const button = form.querySelector(".btn");
-        if (codeContact) submitCode(button);
-        else submitContact(button);
+        const button2 = form.querySelector(".btn");
+        if (codeContact) submitCode(button2);
+        else submitContact(button2);
       });
     }
   };
@@ -9320,13 +9937,26 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     </section>`;
   };
 
+  // ../../home/user/simus-doll-store/frontend/src/store/components/thread-end.js
+  var threadEnd = () => isLinkAlive("make") ? `
+    <a class="thread-end" href="/make">
+      <svg class="doll-button" viewBox="0 0 72 88" aria-hidden="true">
+        <circle class="rim" cx="36" cy="52" r="32"/>
+        <circle class="dent" cx="36" cy="52" r="23"/>
+        <path class="holes" d="M28 44h0M44 44h0M28 60h0M44 60h0"/>
+        <path class="stitches" d="M28 44v16M44 44v16"/>
+        <path class="knot" d="M36 18C24 2 12 12 22 18S36 18 36 18 50 24 50 18 48 2 36 18M36 18l-9 13M36 18l9 13"/>
+      </svg>
+      <span>عروسک خودت رو بسازیم؟</span>
+    </a>` : "";
+
   // ../../home/user/simus-doll-store/frontend/src/store/pages/home.js
   var MAX_REVIEWS = 6;
   var isShown2 = (section) => !section.hide && section.kind !== "about" && // the maker has a page of their own
   (section.kind === "hero" || hasContent(section.to));
   var openingButtons = ({ btn: label, to: target, note }) => {
     const mainButton = label && isLinkAlive(target) ? orangePatch(target, label, note) : "";
-    const otherButton = target === "make" ? '<a class="btn alt" href="/shop">به فروشگاه همین الان سر بزن</a>' : '<a class="btn alt" href="/make">ساختن عروسک خودم</a>';
+    const otherButton = target === "make" ? '<a class="btn alt golden" href="/shop">همین الان بیا بریم به سمت فروشگاه</a>' : '<a class="btn alt" href="/make">ساختن عروسک خودم</a>';
     return mainButton + otherButton;
   };
   var wideOpening = (hero) => photoSection({ ...hero, btn: "" }, "left", {
@@ -9387,8 +10017,10 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
         photoCount += 1;
         return illustratedSection(section, photoCount % 2 ? "right" : "left");
       });
-      if (!hero) return rest.join("");
-      return (hero.wide ? wideOpening(hero) : opening(hero)) + rest.join("");
+      const sectionsBelow = rest.join("") + threadEnd();
+      if (!hero) return sectionsBelow;
+      if (!hero.wide) return opening(hero) + sectionsBelow;
+      return wideOpening(hero) + (sectionsBelow ? scrollHint() : "") + sectionsBelow;
     },
     ready: placeScrollRow
   };
@@ -9491,6 +10123,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     { part: "shoes", accessories: ["shoes"] }
   ];
   var keptChoices = null;
+  var touchedFields = /* @__PURE__ */ new Set();
   var optionsOf = (part) => shop.options[part] || [];
   var startingKey = (part) => {
     const options = optionsOf(part);
@@ -9576,6 +10209,22 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       bottom_type: data.get("bottom_type"),
       accessories: listParts().filter(({ accessories }) => accessories).map((entry) => wornAccessory(data, entry)).filter(Boolean)
     };
+  };
+  var pickedByHand = (form) => {
+    const choices = readChoices(form);
+    const cloths = ["hair", "shirt", "bottom", "pattern", "bottom_type"].filter(
+      (part) => touchedFields.has(part)
+    );
+    return [
+      ...cloths.map((part) => [part, choices[part]]),
+      ...choices.accessories.map(({ key }) => ["accessory", key])
+    ];
+  };
+  var noteTouch = (form, { name, value }) => {
+    const { bottomType } = listParts().find(({ part }) => part === value) || {};
+    if (name !== "part") touchedFields.add(name);
+    else if (bottomType) touchedFields.add("bottom_type");
+    noteDollChoices(pickedByHand(form));
   };
   var clothOf = (design, { part, panel, bottomType, accessories }) => {
     if (accessories) {
@@ -9669,8 +10318,9 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     ready() {
       const form = byId("maker");
       restoreChoices(form);
-      form.addEventListener("input", () => {
+      form.addEventListener("input", (event) => {
         showDesign(form);
+        noteTouch(form, event.target);
         keptChoices = [...new FormData(form)];
       });
       form.addEventListener("submit", (event) => {
@@ -9952,6 +10602,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     const shopTab = shopTabOf(name);
     markCurrentLinks((target) => [name, shopTab, shopTab && "shop"].includes(target));
     scrollToStart(section, returnHeight);
+    noteOpenedPage(name, param);
   };
   var glideWithinPage = ({ name, param, section }) => {
     const isReturn = isReturnTo(`${name}-${param}`);
@@ -9973,7 +10624,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     correctAddress(address);
     openedAddress = addressInBar();
     latestVisit += 1;
-    const visit = latestVisit;
+    const visit2 = latestVisit;
     if (redirectToAccount(name)) return;
     if (name !== "account") signInIntent.returnTo = "";
     if (glideWithinPage(address)) return;
@@ -9987,7 +10638,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
       await openAddress();
       return;
     }
-    if (visit !== latestVisit) return;
+    if (visit2 !== latestVisit) return;
     if (!isAtOnce) showPage({ ...address, page: page3 }, {});
     else if (dataOnPage() !== shownData) redraw({ isStill: true });
   };
@@ -10019,7 +10670,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     addEventListener("hashchange", () => {
       if (!history.state) openAddress();
     });
-    onClick("[data-prev]", (button) => goBack(button.dataset.prev));
+    onClick("[data-prev]", (button2) => goBack(button2.dataset.prev));
     startCourseSwitch(openAddress);
     onClick("a[href]", followLink2);
   };
@@ -10050,6 +10701,7 @@ const DATA=JSON.parse(JSON.stringify({"/api/settings": {"bale": "", "base_price"
     startAddToCart();
     startAskLinks();
     startPhotoSliders();
+    startScrollHint();
     startScrollRow();
     startCartPage();
     startSlidingBoxes();
